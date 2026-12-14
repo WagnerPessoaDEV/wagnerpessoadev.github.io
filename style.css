@@ -276,7 +276,7 @@ header {
     position: fixed;
     top: 0;
     width: 100%;
-    padding: 12px 0;
+    padding: 14px 0;
     z-index: 1000;
     background: rgba(11, 13, 23, 0.8);
     backdrop-filter: blur(10px);
@@ -298,11 +298,9 @@ nav {
     margin: 0 auto;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    grid-template-areas:
-        "left logo actions"
-        "menu menu menu";
+    grid-template-areas: "logo menu actions";
     align-items: center;
-    row-gap: 4px;
+    column-gap: 24px;
     padding: 0 20px;
 }
 
@@ -311,8 +309,13 @@ nav {
     font-weight: 700;
     font-family: 'Fira Code', monospace;
     position: relative;
+}
+
+header .logo {
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
     grid-area: logo;
-    justify-self: center;
+    justify-self: start;
+    white-space: nowrap;
 }
 
 .logo span { color: var(--primary); }
@@ -325,11 +328,16 @@ nav {
 
 .nav-links {
     display: flex;
-    gap: 30px;
+    gap: 32px;
     list-style: none;
     grid-area: menu;
     justify-content: center;
-    margin-top: 6px;
+    align-items: center;
+    margin-top: 0;
+}
+
+.nav-links li {
+    white-space: nowrap;
 }
 
 .nav-actions {
@@ -1937,6 +1945,11 @@ body.light-mode .btn-primary:hover {
             "menu"
             "actions";
         justify-items: center;
+        row-gap: 4px;
+    }
+    header .logo {
+        justify-self: center;
+        font-size: 1.6rem;
     }
     .nav-links {
         display: none;
@@ -2030,7 +2043,8 @@ body.light-mode .btn-primary:hover {
 
 @media (max-width: 560px) {
     header { padding: 12px 0; }
-    .logo { font-size: 1.35rem; }
+    .logo,
+    header .logo { font-size: 1.35rem; }
     .nav-links { flex-direction: column; gap: 12px; }
     .skills-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
     .service-card { padding: 30px 22px; }
