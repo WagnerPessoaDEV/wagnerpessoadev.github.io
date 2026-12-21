@@ -65,6 +65,32 @@ if (themeToggle) {
     });
 }
 
+// --- 1.6 CONTROLE DA ANIMAÇÃO DE BACKGROUND ---
+const bgAnimToggle = document.getElementById('bgAnimToggle');
+
+function applyBgAnimationState(enabled) {
+    document.body.classList.toggle('bg-animation-off', !enabled);
+    if (bgAnimToggle) {
+        bgAnimToggle.classList.toggle('is-off', !enabled);
+        bgAnimToggle.setAttribute('aria-pressed', String(enabled));
+        const label = enabled ? 'Desligar animação do background' : 'Ligar animação do background';
+        bgAnimToggle.setAttribute('aria-label', label);
+        bgAnimToggle.title = label;
+    }
+}
+
+const savedBgAnimation = localStorage.getItem('bgAnimation');
+applyBgAnimationState(savedBgAnimation !== 'off');
+
+if (bgAnimToggle) {
+    bgAnimToggle.addEventListener('click', () => {
+        const isCurrentlyOff = document.body.classList.contains('bg-animation-off');
+        const nextEnabled = isCurrentlyOff;
+        applyBgAnimationState(nextEnabled);
+        localStorage.setItem('bgAnimation', nextEnabled ? 'on' : 'off');
+    });
+}
+
 // --- 2. Scroll Reveal (Elementos aparecem ao rolar) ---
 const observerOptions = {
     threshold: 0.15
@@ -111,8 +137,8 @@ if (aboutTabs.length && aboutPanels.length) {
 }
 
 
-// --- 3. Efeito 3D Tilt nos Cards (Vanilla JS puro) ---
-const cards = document.querySelectorAll('.project-card:not(.project-placeholder)');
+// --- 3. Efeito 3D Tilt nos Cards e CardSwap (Vanilla JS puro) ---
+const cards = document.querySelectorAll('.project-card:not(.project-placeholder):not(.card-swap-card)');
 
 cards.forEach(card => {
     card.addEventListener('mousemove', (e) => {
@@ -133,6 +159,8 @@ cards.forEach(card => {
         card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
     });
 });
+
+let projectsCardSwap = null;
 
 const modal = document.getElementById('project-modal');
 const modalTitle = modal.querySelector('.modal-title');
@@ -251,6 +279,9 @@ function openModal(card) {
         modalRoleIcon.className = `fas modal-role-icon ${getRoleIconClass(role)}`;
     }
 
+    if (projectsCardSwap) {
+        projectsCardSwap.pause();
+    }
     modal.classList.add('active');
 }
 
@@ -268,11 +299,39 @@ function closeModal() {
         modalImg.style.display = 'none';
     }
     modal.classList.remove('active');
+    if (projectsCardSwap) {
+        projectsCardSwap.resume();
+    }
 }
 
 cards.forEach(card => {
     card.addEventListener('click', () => openModal(card));
 });
+
+if (typeof CardSwap === 'function' && document.getElementById('projectsCardSwap')) {
+    projectsCardSwap = new CardSwap('#projectsCardSwap', {
+        width: 460,
+        height: 390,
+        cardDistance: 60,
+        verticalDistance: 70,
+        depth: 90,
+        skewAmount: 6,
+        visibleCards: 4,
+        cardRadius: 18,
+        delay: 4000,
+        speed: 1,
+        bounce: 0.35,
+        parallax: 0.5,
+        hoverSpread: 0.12,
+        dim: 0.5,
+        autoplay: true,
+        pauseOnHover: true,
+        draggable: true,
+        onCardClick: (card, isFront) => {
+            if (isFront) openModal(card);
+        }
+    });
+}
 
 modalClose.addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {

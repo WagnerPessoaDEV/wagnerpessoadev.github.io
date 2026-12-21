@@ -742,13 +742,18 @@ void main() {
         if (!pending) introLeft = false;
       };
 
+      const isPaused = () => document.body.classList.contains('bg-animation-off');
+
       const frame = now => {
         raf = 0;
         if (resizePending) {
           resizePending = false;
           applyResize();
         }
-        if (!visible || document.hidden) return;
+        if (!visible || document.hidden || isPaused()) {
+          last = 0;
+          return;
+        }
         const s = this.options;
         const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
         last = now;
@@ -832,7 +837,7 @@ void main() {
       };
 
       const wake = () => {
-        if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+        if (!raf && visible && !document.hidden && !isPaused()) raf = requestAnimationFrame(frame);
       };
       this.wake = wake;
 
@@ -917,11 +922,20 @@ void main() {
       document.addEventListener('visibilitychange', onVisibility);
       document.fonts?.addEventListener?.('loadingdone', onFonts);
 
-      // Listen for theme changes to automatically update lightMode
+      // Listen for theme and background animation state changes
       const updateThemeState = () => {
         const isLight = document.body.classList.contains('light-mode') || document.documentElement.getAttribute('data-theme') === 'light';
         this.options.lightMode = isLight;
         paletteKey = '';
+        if (isPaused()) {
+          if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+          last = 0;
+          return;
+        }
+        last = 0;
         wake();
       };
       
