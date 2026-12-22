@@ -524,6 +524,13 @@ void main() {
       const themeMode = this._resolveTheme();
       const ink = o.iconColor || (themeMode === 'light' && plateMode === 'none' ? '#27272a' : '#ffffff');
       const colors = o.items.map(item => GRADIENTS[item.color] || item.color || GRADIENTS.blue);
+      const resolvedTint = o.tint === 'auto' ? (themeMode === 'light' ? '#f8fafc' : '#131722') : o.tint;
+      const resolvedTintOpacity =
+        o.tintOpacity === 'auto'
+          ? themeMode === 'light'
+            ? 0.56
+            : 0.48
+          : clamp(o.tintOpacity, 0, 1);
 
       return {
         items: o.items,
@@ -539,8 +546,8 @@ void main() {
         frost: clamp(o.frost, 0, 1),
         shine: clamp(o.shine, 0, 1),
         shade: themeMode === 'light' ? 0.22 : 0.35,
-        tint: o.tint,
-        tintOpacity: clamp(o.tintOpacity, 0, 1),
+        tint: resolvedTint,
+        tintOpacity: resolvedTintOpacity,
         plate: plateMode,
         hover: hoverMode,
         labels: labelMode,

@@ -1752,16 +1752,41 @@ body.light-mode .minimal-tech-item:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--glass-icons-size, 82px) * 0.42);
-    height: calc(var(--glass-icons-size, 82px) * 0.42);
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+    width: calc(var(--glass-icons-size, 82px) * 0.54);
+    height: calc(var(--glass-icons-size, 82px) * 0.54);
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.38));
 }
 
-.glass-icon-glyph svg {
+.glass-icon-glyph svg,
+.glass-icon-glyph .glass-icon-img {
     width: 100%;
     height: 100%;
     display: block;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+.glass-icon-glyph svg {
     fill: currentColor;
+}
+
+.glass-icon-glyph i {
+    font-size: calc(var(--glass-icons-size, 82px) * 0.52);
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.glass-icon-glyph .fa-node-js {
+    color: #68a063;
+}
+
+.glass-icon-glyph .fa-python {
+    background: linear-gradient(180deg, #3776ab 50%, #ffd343 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .glass-icon-label {
